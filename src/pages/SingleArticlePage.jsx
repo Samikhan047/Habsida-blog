@@ -31,6 +31,13 @@ export default function SingleArticlePage() {
   const [showModal, setShowModal] =
     useState(false);
 
+  const token =
+    localStorage.getItem("token");
+
+  const user = JSON.parse(
+    localStorage.getItem("user")
+  );
+
   useEffect(() => {
     async function fetchArticle() {
       try {
@@ -42,7 +49,7 @@ export default function SingleArticlePage() {
           await response.json();
 
         setArticle(data.article);
-      } catch (err) {
+      } catch (error) {
         setError(
           "Failed to load article"
         );
@@ -57,12 +64,24 @@ export default function SingleArticlePage() {
   const deleteArticle =
     async () => {
       try {
-        await fetch(
-          `https://realworld.habsida.net/api/articles/${slug}`,
-          {
-            method: "DELETE",
-          }
-        );
+        const response =
+          await fetch(
+            `https://realworld.habsida.net/api/articles/${slug}`,
+            {
+              method: "DELETE",
+
+              headers: {
+                Authorization: `Token ${token}`,
+              },
+            }
+          );
+
+        if (!response.ok) {
+          alert(
+            "Delete failed"
+          );
+          return;
+        }
 
         navigate("/");
       } catch (error) {
@@ -77,6 +96,10 @@ export default function SingleArticlePage() {
   if (error) {
     return <h1>{error}</h1>;
   }
+
+  const isOwner =
+    user?.username ===
+    article.author.username;
 
   return (
     <>
@@ -108,20 +131,28 @@ export default function SingleArticlePage() {
               </div>
             </div>
 
-            <div className="article-actions">
-  <Link to={`/articles/${slug}/edit`}>
-    <button className="edit-btn">
-      Edit
-    </button>
-  </Link>
+            {isOwner && (
+              <div className="article-actions">
+                <Link
+                  to={`/articles/${slug}/edit`}
+                >
+                  <button className="edit-btn">
+                    Edit
+                  </button>
+                </Link>
 
-  <button
-    className="delete-btn"
-    onClick={() => setShowModal(true)}
-  >
-    Delete
-  </button>
-</div>
+                <button
+                  className="delete-btn"
+                  onClick={() =>
+                    setShowModal(
+                      true
+                    )
+                  }
+                >
+                  Delete
+                </button>
+              </div>
+            )}
           </div>
 
           <h1 className="article-title">
@@ -143,7 +174,9 @@ export default function SingleArticlePage() {
               deleteArticle
             }
             onCancel={() =>
-              setShowModal(false)
+              setShowModal(
+                false
+              )
             }
           />
         )}

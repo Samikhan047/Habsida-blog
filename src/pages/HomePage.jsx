@@ -37,7 +37,7 @@ export default function HomePage() {
         setArticlesCount(
           data.articlesCount
         );
-      } catch (err) {
+      } catch (error) {
         setError(
           "Failed to load articles"
         );

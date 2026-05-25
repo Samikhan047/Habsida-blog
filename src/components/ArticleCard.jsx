@@ -4,27 +4,57 @@ import { Link } from "react-router-dom";
 export default function ArticleCard({
   article,
 }) {
+  const token =
+    localStorage.getItem("token");
+
   const [liked, setLiked] =
-    useState(false);
+    useState(
+      article.favorited || false
+    );
 
   const [likesCount, setLikesCount] =
     useState(
       article.favoritesCount || 0
     );
 
-  const handleLike = () => {
-    if (liked) {
-      setLikesCount(
-        likesCount - 1
-      );
-    } else {
-      setLikesCount(
-        likesCount + 1
-      );
-    }
+  const handleLike =
+    async () => {
+      if (!token) {
+        alert(
+          "Please login first"
+        );
+        return;
+      }
 
-    setLiked(!liked);
-  };
+      try {
+        const response = await fetch(
+          `https://realworld.habsida.net/api/articles/${article.slug}/favorite`,
+          {
+            method: liked
+              ? "DELETE"
+              : "POST",
+
+            headers: {
+              Authorization: `Token ${token}`,
+            },
+          }
+        );
+
+        const data =
+          await response.json();
+
+        setLiked(
+          data.article.favorited
+        );
+
+        setLikesCount(
+          data.article
+            .favoritesCount
+        );
+      } catch (error) {
+        console.log(error);
+      }
+    };
 
   return (
     <article className="article-card">
@@ -61,7 +91,7 @@ export default function ArticleCard({
           onClick={handleLike}
         >
           <span className="heart">
-            &#9829;
+            ♥
           </span>
 
           <span className="like-count">

@@ -8,15 +8,14 @@ export default function Navbar() {
 
   const token = localStorage.getItem("token");
 
-  let user = null;
+  const user = JSON.parse(
+    localStorage.getItem("user") || "null"
+  );
 
-  try {
-    user = JSON.parse(localStorage.getItem("user"));
-  } catch (error) {
-    user = null;
-  }
-
-  const username = user?.username || user?.user?.username || "Profile";
+  const username =
+    user?.username ||
+    user?.user?.username ||
+    "Profile";
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -39,16 +38,28 @@ export default function Navbar() {
 
           {token ? (
             <>
-              <Link to="/new-article" className="nav-link new-post">
-                <span className="plus">+</span> New Article
+              <Link
+                to="/new-article"
+                className="nav-link new-post"
+              >
+                <span className="plus">+</span>
+                {" "}New Article
               </Link>
 
-              <Link to="/settings" className="nav-link">
-                <span className="icon">⚙</span> Settings
+              <Link
+                to="/settings"
+                className="nav-link"
+              >
+                <span className="icon">⚙</span>
+                {" "}Settings
               </Link>
 
-              <Link to="/profile" className="nav-link">
-                <span className="icon">👤</span> {username}
+              <Link
+                to="/profile"
+                className="nav-link"
+              >
+                <span className="icon">👤</span>
+                {" "}{username}
               </Link>
 
               <button
@@ -60,11 +71,17 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/signin" className="nav-link">
+              <Link
+                to="/signin"
+                className="nav-link"
+              >
                 Sign In
               </Link>
 
-              <Link to="/signup" className="nav-link">
+              <Link
+                to="/signup"
+                className="nav-link"
+              >
                 Sign Up
               </Link>
             </>
